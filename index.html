@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Registration</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        form { max-width: 400px; margin: 20px 0; }
+        input { display: block; margin: 10px 0; padding: 8px; width: 100%; }
+        button { padding: 10px; background: blue; color: white; border: none; cursor: pointer; }
+        #message { margin-top: 20px; padding: 10px; }
+        .success { background: lightgreen; }
+        .error { background: lightcoral; }
+    </style>
+</head>
+<body>
+    <h1>Add New User</h1>
+    
+    <form id="userForm">
+        <input type="text" id="name" placeholder="Enter name" required>
+        <input type="email" id="email" placeholder="Enter email" required>
+        <button type="submit">Add User</button>
+    </form>
+    
+    <div id="message"></div>
+    
+    <h2>Current Users</h2>
+    <button onclick="loadUsers()">Refresh Users</button>
+    <div id="users"></div>
+
+    <script>
+        const form = document.getElementById('userForm');
+        const messageDiv = document.getElementById('message');
+        
+        // Handle form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            
+            messageDiv.innerHTML = 'Sending...';
+            messageDiv.className = '';
+            
+            try {
+                const response = await fetch('/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, email })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    messageDiv.innerHTML = `✅ ${data.message} (ID: ${data.id})`;
+                    messageDiv.className = 'success';
+                    form.reset();
+                    loadUsers(); // Refresh the user list
+                } else {
+                    messageDiv.innerHTML = `❌ Error: ${data.error}`;
+                    messageDiv.className = 'error';
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '❌ Failed to connect to server';
+                messageDiv.className = 'error';
+            }
+        });
+        
+        // Load and display all users
+        async function loadUsers() {
+            try {
+                const response = await fetch('/users');
+                const users = await response.json();
+                
+                const usersDiv = document.getElementById('users');
+                if (users.length === 0) {
+                    usersDiv.innerHTML = '<p>No users found</p>';
+                    return;
+                }
+                
+                let html = '<ul>';
+                users.forEach(user => {
+                    html += `<li>ID: ${user.id} - ${user.name} (${user.email})</li>`;
+                });
+                html += '</ul>';
+                usersDiv.innerHTML = html;
+            } catch (error) {
+                document.getElementById('users').innerHTML = '<p>Error loading users</p>';
+            }
+        }
+        
+        // Load users when page loads
+        loadUsers();
+    </script>
+</body>
+</html>

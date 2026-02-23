@@ -1,0 +1,14 @@
+{
+  "name": "basic-server",
+  "version": "1.0.0",
+  "description": "A minimal Express.js server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.1",
+    "mysql2": "^3.17.4"
+  }
+}
